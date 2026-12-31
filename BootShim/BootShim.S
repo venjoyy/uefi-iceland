@@ -31,13 +31,23 @@ _CopyLoop:
   ldr   x5, =FD_BASE
 
 _Entry:
-  /* Record physical address right after FD (_Payload + FD_SIZE) at FD_BASE + FD_SIZE (0xC6C00000) for optional embedded FAT payload */
-  ldr   x11, =FD_BASE
+  /* Publish the optional embedded UNXNFAT1 payload in the UEFI-reserved mailbox. */
+  adr   x13, _Head
+  ldr   x14, [x13, #16]         /* ARM64 image_size, patched by bootimg.py */
+  sub   x15, x1, x13            /* offset of _Payload in the kernel image */
   ldr   x12, =FD_SIZE
-  add   x11, x11, x12
-  add   x12, x1, x12
-  str   x12, [x11]
+  add   x15, x15, x12           /* payload offset after BootShim + firmware volume */
+  add   x12, x1, x12            /* payload physical address */
+  sub   x14, x14, x15           /* payload byte length */
+  ldr   x11, =0xC68FF000        /* reserved page in FD_Reserved (0xC6800000..0xC6900000) */
+  movz  x10, #0x4E55
+  movk  x10, #0x5852, lsl #16
+  movk  x10, #0x4452, lsl #32
+  movk  x10, #0x314B, lsl #48  /* little-endian "UNXNRDK1" */
+  stp   x10, x12, [x11]
+  str   x14, [x11, #16]
   dc    cvac, x11
+  dc    cvac, x12
 
   /* Publish the copied instructions before executing them. */
   dsb   sy
