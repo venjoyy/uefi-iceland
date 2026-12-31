@@ -41,7 +41,7 @@ _Entry:
   sub   x14, x14, x15           /* payload byte length */
   ldr   x11, =0xC68FF000        /* reserved page in FD_Reserved (0xC6800000..0xC6900000) */
   movz  x10, #0x4E55
-  movk  x10, #0x5852, lsl #16
+  movk  x10, #0x4E58, lsl #16
   movk  x10, #0x4452, lsl #32
   movk  x10, #0x314B, lsl #48  /* little-endian "UNXNRDK1" */
   stp   x10, x12, [x11]
